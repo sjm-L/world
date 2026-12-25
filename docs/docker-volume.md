@@ -1,29 +1,20 @@
-# 도커 볼륨 실험
+# 도커 볼륨
 
-2026-12-24에 해 본 실험 기록
+`docker compose down` 하면 DB 데이터도 날아가는지 확인해 봄.
 
-## 궁금했던 것
+테이블 하나 만들어서 값 넣고, down 했다가 다시 up 하고 조회.
 
-MySQL 컨테이너를 없애면 안에 넣은 데이터도 같이 없어질까?
+```sql
+CREATE TABLE test_box (note VARCHAR(100));
+INSERT INTO test_box VALUES ('Sorian was here');
+SELECT * FROM test_box;
+```
 
-## 한 것
+그대로 있음. 컨테이너는 새로 만들어지는데 데이터는 볼륨(`mysql-data`)에 있어서 안 지워진다.
+`down -v`는 볼륨까지 지우니까 주의.
 
-1. `docker compose up -d`로 MySQL을 켰다.
-2. `test_box` 표를 만들고 `Sorian was here`를 넣었다.
-3. `docker compose down`으로 컨테이너를 없앴다.
-4. 다시 `docker compose up -d`로 새 컨테이너를 만들고 `SELECT`로 확인했다.
+## 윈도우에서 막힌 것
 
-결과: 데이터가 그대로 남아 있었다.
-
-## 알게 된 것
-
-- 처음에는 MySQL만 껐다 켠 느낌이었는데, `down`은 컨테이너를 아예 없애는 명령이었다.
-- 데이터는 컨테이너 안이 아니라 볼륨(`mysql-data`)에 있어서 남는다.
-- 볼륨에 있어도 `DELETE`나 `docker compose down -v`로 지우면 없어진다.
-- 볼륨은 컴퓨터마다 따로 있다.
-
-## 막혔던 것
-
-- `no configuration file provided`: `compose.yaml`이 없는 폴더에서 실행했다.
-- `variable is not set`: 새 컴퓨터에 `.env`가 없었다.
-- `ports are not available`: 컴퓨터에 설치된 MySQL이 3306 포트를 먼저 쓰고 있었다.
+- `no configuration file provided` - world 폴더가 아닌 데서 실행함
+- `variable is not set` - `.env`는 git에 안 올라가서 새로 만들어야 됨
+- `ports are not available` - 윈도우에 깔려 있던 MySQL이 3306을 쓰고 있었음. 서비스 끄고 해결
